@@ -13,6 +13,11 @@ public class JsonFormatService {
 
     private final ObjectMapper objectMapper;
 
+    /**
+     * Creates a {@link JsonFormatService} backed by the given Jackson {@link ObjectMapper}.
+     *
+     * @param objectMapper Jackson object mapper
+     */
     public JsonFormatService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
     }

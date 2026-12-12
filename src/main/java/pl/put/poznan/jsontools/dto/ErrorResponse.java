@@ -20,6 +20,14 @@ public record ErrorResponse(
         String path
 ) {
 
+    /**
+     * Creates an {@link ErrorResponse} timestamped to the current UTC instant.
+     *
+     * @param status  HTTP status
+     * @param message human-readable error description
+     * @param path    request URI path that caused the error
+     * @return populated error response
+     */
     public static ErrorResponse of(HttpStatus status, String message, String path) {
         return new ErrorResponse(
                 Instant.now(),

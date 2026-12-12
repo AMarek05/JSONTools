@@ -16,26 +16,55 @@ public class FilterRequest {
     @NotNull(message = "Field 'properties' must not be null")
     private Set<String> properties;
 
+    /**
+     * Creates an empty {@link FilterRequest}.
+     */
     public FilterRequest() {
     }
 
+    /**
+     * Creates a {@link FilterRequest} with the given JSON payload and property names.
+     *
+     * @param data       JSON structure to filter
+     * @param properties set of property names to include or exclude
+     */
     public FilterRequest(JsonNode data, Set<String> properties) {
         this.data = data;
         this.properties = properties;
     }
 
+    /**
+     * Returns the JSON structure to filter.
+     *
+     * @return input JSON node
+     */
     public JsonNode getData() {
         return data;
     }
 
+    /**
+     * Sets the JSON structure to filter.
+     *
+     * @param data input JSON node
+     */
     public void setData(JsonNode data) {
         this.data = data;
     }
 
+    /**
+     * Returns the property names used for filtering.
+     *
+     * @return set of property names
+     */
     public Set<String> getProperties() {
         return properties;
     }
 
+    /**
+     * Sets the property names used for filtering.
+     *
+     * @param properties set of property names
+     */
     public void setProperties(Set<String> properties) {
         this.properties = properties;
     }
