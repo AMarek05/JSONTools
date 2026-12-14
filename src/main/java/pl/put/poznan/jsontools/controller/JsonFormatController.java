@@ -115,12 +115,18 @@ public class JsonFormatController {
     @ApiResponse(
             responseCode = "400",
             description = "Invalid, blank, or malformed JSON input",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)
+            )
     )
     @ApiResponse(
             responseCode = "415",
             description = "Unsupported media type",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            content = @Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    schema = @Schema(implementation = ErrorResponse.class)
+            )
     )
     @PostMapping(
             value = "/prettify",
