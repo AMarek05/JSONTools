@@ -2,6 +2,11 @@ package pl.put.poznan.jsontools.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import pl.put.poznan.jsontools.transformer.BaseJsonTransformer;
+import pl.put.poznan.jsontools.transformer.IncludeFilterDecorator;
+import pl.put.poznan.jsontools.transformer.JsonTransformer;
+
 import java.util.Collections;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,9 +23,9 @@ class JsonFilterServiceTest {
 
     @BeforeEach
     void setUp() {
-        mapper = new ObjectMapper();
-        service = new JsonFilterService(mapper);
-    }
+    mapper = new ObjectMapper();
+    service = new JsonFilterService(mapper, new BaseJsonTransformer(mapper));
+}
 
     // ---------- include ----------
 
@@ -139,4 +144,16 @@ class JsonFilterServiceTest {
         service.exclude(data, Set.of("a"));
         assertThat(data.toString()).isEqualTo(before);
     }
+    @Test
+    void decorators_canBeChained() throws Exception {
+        ObjectMapper mapper = new ObjectMapper();
+        BaseJsonTransformer base = new BaseJsonTransformer(mapper);
+
+     // minify po exclude — łańcuch: Base → Exclude → Minify (Person 2, ale możesz użyć Include)
+        JsonTransformer chain = new IncludeFilterDecorator(
+            base, Set.of("a"), mapper);
+
+        String result = chain.transform("{\"a\":{\"b\":1},\"c\":2}");
+         assertThat(result).isEqualTo("{\"a\":{}}");
+}
 }
