@@ -1,17 +1,25 @@
 package pl.put.poznan.jsontools.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.util.DefaultIndenter;
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import pl.put.poznan.jsontools.exception.InvalidJsonException;
 
 /**
- * Service contract for strict JSON parsing, minification, and pretty-printing.
- * Stub implementation to be completed by Person 2 (issues #6-#13).
+ * Service for strict JSON parsing, minification, and pretty-printing.
  */
 @Service
 public class JsonFormatService {
 
+    private static final Logger log = LoggerFactory.getLogger(JsonFormatService.class);
+
     private final ObjectMapper objectMapper;
+    private final DefaultPrettyPrinter prettyPrinter;
 
     /**
      * Creates a {@link JsonFormatService} backed by the given Jackson {@link ObjectMapper}.
@@ -20,6 +28,9 @@ public class JsonFormatService {
      */
     public JsonFormatService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
+        this.prettyPrinter = new DefaultPrettyPrinter();
+        this.prettyPrinter.indentArraysWith(new DefaultIndenter("  ", "\n"));
+        this.prettyPrinter.indentObjectsWith(new DefaultIndenter("  ", "\n"));
     }
 
     /**
@@ -27,9 +38,20 @@ public class JsonFormatService {
      *
      * @param rawJson raw JSON string
      * @return parsed JSON tree
+     * @throws InvalidJsonException if the input is null, blank, or malformed JSON
      */
     public JsonNode parseJson(String rawJson) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.debug("Parsing raw JSON input (length={})", rawJson == null ? 0 : rawJson.length());
+        if (rawJson == null || rawJson.isBlank()) {
+            throw new InvalidJsonException("JSON input must not be null or blank");
+        }
+        try {
+            JsonNode node = objectMapper.readTree(rawJson);
+            log.debug("Parsed JSON node of type {}", node.getNodeType());
+            return node;
+        } catch (JsonProcessingException e) {
+            throw new InvalidJsonException("Malformed JSON input: " + e.getOriginalMessage());
+        }
     }
 
     /**
@@ -37,9 +59,18 @@ public class JsonFormatService {
      *
      * @param rawJson raw JSON string
      * @return minified JSON string
+     * @throws InvalidJsonException if the input is null, blank, or malformed JSON
      */
     public String minify(String rawJson) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Minifying JSON payload");
+        JsonNode node = parseJson(rawJson);
+        try {
+            String minified = objectMapper.writeValueAsString(node);
+            log.debug("Minified JSON output length={}", minified.length());
+            return minified;
+        } catch (JsonProcessingException e) {
+            throw new InvalidJsonException("Failed to minify JSON: " + e.getOriginalMessage());
+        }
     }
 
     /**
@@ -47,8 +78,17 @@ public class JsonFormatService {
      *
      * @param rawJson raw JSON string
      * @return formatted JSON string
+     * @throws InvalidJsonException if the input is null, blank, or malformed JSON
      */
     public String prettify(String rawJson) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Prettifying JSON payload");
+        JsonNode node = parseJson(rawJson);
+        try {
+            String formatted = objectMapper.writer(prettyPrinter).writeValueAsString(node);
+            log.debug("Prettified JSON output length={}", formatted.length());
+            return formatted;
+        } catch (JsonProcessingException e) {
+            throw new InvalidJsonException("Failed to prettify JSON: " + e.getOriginalMessage());
+        }
     }
 }
