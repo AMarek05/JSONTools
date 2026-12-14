@@ -12,10 +12,20 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import pl.put.poznan.jsontools.dto.FilterRequest;
 import pl.put.poznan.jsontools.service.JsonFilterService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import pl.put.poznan.jsontools.dto.ErrorResponse;
 
 /**
  * REST controller exposing JSON include/exclude filtering endpoints.
  */
+
+
+@Tag(name = "JSON Filter", description = "Recursive JSON property filtering (include/exclude)")
 @RestController
 @RequestMapping("/api/v1/json/filter")
 public class JsonFilterController {
@@ -39,6 +49,17 @@ public class JsonFilterController {
      * @param request validated filter request
      * @return filtered JSON payload
      */
+    @Operation(
+            summary = "Include only specified properties",
+            description = "Recursively keeps only object properties contained in the provided set"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Filtered JSON returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or JSON",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "415", description = "Unsupported Content-Type",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @PostMapping(
             path = "/include",
             consumes = MediaType.APPLICATION_JSON_VALUE,
@@ -59,6 +80,17 @@ public class JsonFilterController {
      * @param request validated filter request
      * @return filtered JSON payload
      */
+        @Operation(
+            summary = "Exclude specified properties",
+            description = "Recursively removes all object properties contained in the provided set"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Filtered JSON returned"),
+            @ApiResponse(responseCode = "400", description = "Invalid request or JSON",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "415", description = "Unsupported Content-Type",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
     @PostMapping(
             path = "/exclude",
             consumes = MediaType.APPLICATION_JSON_VALUE,

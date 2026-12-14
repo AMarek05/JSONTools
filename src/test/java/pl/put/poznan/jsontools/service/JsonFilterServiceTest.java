@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import pl.put.poznan.jsontools.transformer.BaseJsonTransformer;
+import pl.put.poznan.jsontools.transformer.ExcludeFilterDecorator;
 import pl.put.poznan.jsontools.transformer.IncludeFilterDecorator;
 import pl.put.poznan.jsontools.transformer.JsonTransformer;
 
@@ -146,14 +147,15 @@ class JsonFilterServiceTest {
     }
     @Test
     void decorators_canBeChained() throws Exception {
-        ObjectMapper mapper = new ObjectMapper();
-        BaseJsonTransformer base = new BaseJsonTransformer(mapper);
+    ObjectMapper mapper = new ObjectMapper();
+    BaseJsonTransformer base = new BaseJsonTransformer(mapper);
 
-     // minify po exclude — łańcuch: Base → Exclude → Minify (Person 2, ale możesz użyć Include)
-        JsonTransformer chain = new IncludeFilterDecorator(
-            base, Set.of("a"), mapper);
+    JsonTransformer chain = new ExcludeFilterDecorator(
+            new IncludeFilterDecorator(base, Set.of("a", "b"), mapper),
+            Set.of("b"),
+            mapper);
 
-        String result = chain.transform("{\"a\":{\"b\":1},\"c\":2}");
-         assertThat(result).isEqualTo("{\"a\":{}}");
+    String result = chain.transform("{\"a\":1,\"b\":2,\"c\":3}");
+    assertThat(result).isEqualTo("{\"a\":1}");
 }
 }

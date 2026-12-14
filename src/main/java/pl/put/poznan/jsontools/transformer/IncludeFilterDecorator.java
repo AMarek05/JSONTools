@@ -9,10 +9,12 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.exception.InvalidJsonException;
+import java.util.Objects;
 
 /**
  * Decorator that recursively keeps only object properties contained in the given set.
  */
+
 public class IncludeFilterDecorator extends JsonTransformerDecorator {
 
     private static final Logger log = LoggerFactory.getLogger(IncludeFilterDecorator.class);
@@ -28,10 +30,10 @@ public class IncludeFilterDecorator extends JsonTransformerDecorator {
      * @param objectMapper Jackson object mapper
      */
     public IncludeFilterDecorator(JsonTransformer wrapped, Set<String> properties, ObjectMapper objectMapper) {
-        super(wrapped);
-        this.properties = properties;
-        this.objectMapper = objectMapper;
-    }
+    super(wrapped);
+    this.properties = Objects.requireNonNull(properties, "properties must not be null");
+    this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+}
 
     @Override
     public String transform(String rawJson) {

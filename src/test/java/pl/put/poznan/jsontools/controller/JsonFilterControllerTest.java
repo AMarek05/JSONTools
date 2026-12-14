@@ -1,5 +1,4 @@
 package pl.put.poznan.jsontools.controller;
-
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Set;
@@ -7,10 +6,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+
+import pl.put.poznan.jsontools.config.JacksonConfig;
 import pl.put.poznan.jsontools.dto.FilterRequest;
+import pl.put.poznan.jsontools.exception.GlobalExceptionHandler;
 import pl.put.poznan.jsontools.service.JsonFilterService;
+import pl.put.poznan.jsontools.transformer.BaseJsonTransformer;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -24,6 +29,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Web-layer tests for {@link JsonFilterController}.
  */
 @WebMvcTest(JsonFilterController.class)
+@Import({
+    BaseJsonTransformer.class,
+    JacksonConfig.class,
+    GlobalExceptionHandler.class
+})
 class JsonFilterControllerTest {
 
     @Autowired
@@ -32,7 +42,7 @@ class JsonFilterControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private JsonFilterService jsonFilterService;
 
     @Test

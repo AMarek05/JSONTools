@@ -9,6 +9,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.exception.InvalidJsonException;
+import java.util.Objects;
 
 /**
  * Decorator that recursively removes object properties contained in the given set.
@@ -28,10 +29,10 @@ public class ExcludeFilterDecorator extends JsonTransformerDecorator {
      * @param objectMapper Jackson object mapper
      */
     public ExcludeFilterDecorator(JsonTransformer wrapped, Set<String> properties, ObjectMapper objectMapper) {
-        super(wrapped);
-        this.properties = properties;
-        this.objectMapper = objectMapper;
-    }
+    super(wrapped);
+    this.properties = Objects.requireNonNull(properties, "properties must not be null");
+    this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+}
 
     @Override
     public String transform(String rawJson) {
