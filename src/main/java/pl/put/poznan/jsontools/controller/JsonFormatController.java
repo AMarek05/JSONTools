@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import pl.put.poznan.jsontools.dto.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
@@ -65,12 +66,18 @@ public class JsonFormatController {
     @ApiResponse(
             responseCode = "400",
             description = "Invalid, blank, or malformed JSON input",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class)
+            )
     )
     @ApiResponse(
             responseCode = "415",
             description = "Unsupported media type",
-            content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            content = @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class)
+            )
     )
     @PostMapping(
             value = "/minify",

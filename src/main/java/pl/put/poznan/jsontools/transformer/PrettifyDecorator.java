@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.exception.InvalidJsonException;
+import java.util.Objects;
 
 /**
  * Decorator that formats valid JSON with 2-space indentation.
@@ -40,8 +41,9 @@ public class PrettifyDecorator extends JsonTransformerDecorator {
     public PrettifyDecorator(
             JsonTransformer wrapped, ObjectMapper objectMapper, DefaultPrettyPrinter prettyPrinter) {
         super(wrapped);
-        this.objectMapper = objectMapper;
-        this.prettyWriter = objectMapper.writer(prettyPrinter);
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
+        Objects.requireNonNull(prettyPrinter, "prettyPrinter must not be null");
+        this.prettyWriter = this.objectMapper.writer(prettyPrinter);
     }
 
     /**

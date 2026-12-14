@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pl.put.poznan.jsontools.exception.InvalidJsonException;
+import java.util.Objects;
 
 /**
  * Decorator that minifies valid JSON into a compact single-line string.
@@ -24,7 +25,7 @@ public class MinifyDecorator extends JsonTransformerDecorator {
      */
     public MinifyDecorator(JsonTransformer wrapped, ObjectMapper objectMapper) {
         super(wrapped);
-        this.objectMapper = objectMapper;
+        this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper must not be null");
     }
 
     /**
