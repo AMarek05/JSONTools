@@ -8,6 +8,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import pl.put.poznan.jsontools.exception.InvalidJsonException;
+import pl.put.poznan.jsontools.transformer.BaseJsonTransformer;
+import pl.put.poznan.jsontools.transformer.MinifyDecorator;
+import pl.put.poznan.jsontools.transformer.PrettifyDecorator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -16,11 +19,13 @@ class JsonFormatServiceTest {
 
     private JsonFormatService service;
     private ObjectMapper objectMapper;
+    private BaseJsonTransformer baseTransformer;
 
     @BeforeEach
     void setUp() {
         objectMapper = new ObjectMapper();
-        service = new JsonFormatService(objectMapper);
+        baseTransformer = new BaseJsonTransformer(objectMapper);
+        service = new JsonFormatService(objectMapper, baseTransformer);
     }
 
     @Test
@@ -86,5 +91,17 @@ class JsonFormatServiceTest {
                 .isInstanceOf(InvalidJsonException.class);
         assertThatThrownBy(() -> service.prettify(invalid))
                 .isInstanceOf(InvalidJsonException.class);
+    }
+
+    @Test
+    void decoratorChain_wrapsBaseTransformerForMinifyAndPrettify() throws Exception {
+        String raw = "{ \"b\" : 1 , \"a\" : [ true , \"tekst\" ] }";
+
+        String minified = new MinifyDecorator(baseTransformer, objectMapper).transform(raw);
+        String prettified = new PrettifyDecorator(baseTransformer, objectMapper).transform(minified);
+
+        assertThat(minified).isEqualTo("{\"b\":1,\"a\":[true,\"tekst\"]}");
+        assertThat(prettified).contains("\n").contains("  ");
+        assertThat(objectMapper.readTree(prettified)).isEqualTo(objectMapper.readTree(raw));
     }
 }

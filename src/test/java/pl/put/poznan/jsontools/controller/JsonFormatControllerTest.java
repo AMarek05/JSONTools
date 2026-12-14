@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import pl.put.poznan.jsontools.config.JacksonConfig;
 import pl.put.poznan.jsontools.exception.GlobalExceptionHandler;
 import pl.put.poznan.jsontools.service.JsonFormatService;
+import pl.put.poznan.jsontools.transformer.BaseJsonTransformer;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
@@ -17,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(JsonFormatController.class)
-@Import({JsonFormatService.class, JacksonConfig.class, GlobalExceptionHandler.class})
+@Import({JsonFormatService.class, BaseJsonTransformer.class, JacksonConfig.class, GlobalExceptionHandler.class})
 class JsonFormatControllerTest {
 
     @Autowired
